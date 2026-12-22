@@ -1,0 +1,62 @@
+name: Organizar projeto ZIP
+
+on:
+  push:
+    paths:
+      - "*.zip"
+
+permissions:
+  contents: write
+
+jobs:
+  organizar:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar repositorio
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Extrair e organizar ZIP
+        run: |
+          python3 - <<'PY'
+          import zipfile
+          from pathlib import Path, PurePosixPath
+
+          arquivos = list(Path(".").glob("*.zip"))
+          if not arquivos:
+              raise SystemExit("Nenhum ZIP encontrado.")
+
+          arquivo = max(arquivos, key=lambda p: p.stat().st_mtime)
+
+          with zipfile.ZipFile(arquivo) as z:
+              nomes = [n for n in z.namelist() if n and not n.endswith("/")]
+              partes = [PurePosixPath(n) for n in nomes]
+
+              raiz = None
+              primeiros = {p.parts[0] for p in partes if p.parts}
+              if len(primeiros) == 1 and all(len(p.parts) > 1 for p in partes):
+                  raiz = next(iter(primeiros))
+
+              for nome, p in zip(nomes, partes):
+                  if p.is_absolute() or ".." in p.parts or ".git" in p.parts:
+                      continue
+                  if raiz and p.parts[0] == raiz:
+                      p = PurePosixPath(*p.parts[1:])
+                  if not p.parts:
+                      continue
+                  destino = Path(*p.parts)
+                  destino.parent.mkdir(parents=True, exist_ok=True)
+                  destino.write_bytes(z.read(nome))
+
+          arquivo.unlink()
+          PY
+
+      - name: Salvar organizacao
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Organizar projeto Android automaticamente" || echo "Sem alteracoes"
+          git push
