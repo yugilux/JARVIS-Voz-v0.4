@@ -1,0 +1,11 @@
+name: Link APK
+on: [push, workflow_dispatch]
+permissions: {contents: write, actions: read}
+jobs:
+  link:
+    runs-on: ubuntu-latest
+    steps:
+      - env: {GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}'}
+        run: |
+          gh run download 51167050855 -n JARVIS-APK
+          gh release create apk app-debug.apk -t "JARVIS APK" -n "APK de teste" || gh release upload apk app-debug.apk --clobber
