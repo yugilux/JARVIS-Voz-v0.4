@@ -1,0 +1,40 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'com.yugilux.jarvisvoz'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.yugilux.jarvisvoz'
+        minSdk 26
+        targetSdk 32
+        versionCode 4
+        versionName '0.4.0-beta'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+}
+
+dependencies {
+    implementation 'com.github.msnilsen:openwakeword-android:0.1.0'
+}
